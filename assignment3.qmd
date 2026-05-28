@@ -1,0 +1,107 @@
+---
+title: "Assignment 3: GST & Pricing in the Indian Motorcycle Market (2020-25)"
+author: "Vrunda Patil, Vaishnav Nayak, Sin Chan, Chenghuiyu Fan"
+date: today
+format:
+  pdf:
+    toc: true
+    number-sections: true
+    fig-pos: "H"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+library(knitr)
+library(kableExtra)
+library(renv)
+```
+
+```{r}
+bikes <- read_csv("data/indian_bikes_dataset_1000.csv")
+```
+
+## Methodology
+
+This analysis uses a dataset of 1,000 Indian motorcycles spanning eight major brands across three market segments from 2020 to 2025. The dataset contains 18 variables including engine displacement (cc), mileage (kmpl), factory price, GST rate, GST amount, ex-showroom price, on-road price, and buyer behaviour indicators.
+
+Descriptive statistics were computed to summarise key metrics by market segment. Pricing variables were analysed to measure the GST burden across segments. Buyer behaviour categories and price sensitivity levels were used as proxies for consumer response to pricing changes. All analysis was conducted in R using the tidyverse and kableExtra packages. As shown in @tbl-segment, the three market segments differ substantially in price and GST burden.
+
+```{r}
+#| label: tbl-segment
+#| tbl-cap: "Summary of key metrics by motorcycle market segment"
+
+bikes |>
+  group_by(segment) |>
+  summarise(
+    `No. of Models`      = n(),
+    `Avg Engine (cc)`    = round(mean(cc), 1),
+    `Avg Mileage (kmpl)` = round(mean(mileage_kmpl), 1),
+    `Avg On-Road (INR)`  = round(mean(on_road_price_inr), 0),
+    `Avg GST (INR)`      = round(mean(gst_amount_inr), 0),
+    `Avg Score`          = round(mean(overall_score), 1)
+  ) |>
+  rename(Segment = segment) |>
+  kable(format.args = list(big.mark = ",")) |>
+  kable_styling(
+    bootstrap_options = "striped",
+    full_width = FALSE,
+    position = "center"
+  )
+
+
+
+
+```
+
+```{r}
+#| label: fig-price-breakdown
+#| fig-cap: "Average price component breakdown by market segment"
+#| warning: false
+#| message: false
+
+# 1. Data Preparation
+fig1_data <- df %>%
+  group_by(segment) %>%
+  summarise(
+    Factory_Price = mean(factory_price_inr),
+    GST_Amount    = mean(gst_amount_inr),
+    On_Road_Price = mean(on_road_price_inr),
+    Other_Charges = On_Road_Price - (Factory_Price + GST_Amount),
+    .groups = 'drop'
+  ) %>%
+  pivot_longer(
+    cols = c(Factory_Price, GST_Amount, Other_Charges),
+    names_to = "Component", values_to = "Amount"
+  ) %>%
+  mutate(Component = factor(Component, levels = c("Other_Charges", "GST_Amount", "Factory_Price")))
+
+# 2. Plot Generation 
+fig1 <- ggplot(fig1_data, aes(x = segment, y = Amount, fill = Component)) +
+  geom_bar(stat = "identity", position = "stack", width = 0.5) +
+  scale_fill_brewer(palette = "Set2", labels = c("Other Charges", "GST Amount", "Factory Price")) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    x = "Market Segment", 
+    y = "Price in INR (₹)", 
+    fill = "Component"
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom"
+  )
+
+# 3. Render
+print(fig1)
+
+```
+
+## Result
+
+As shown in `@tbl-segment`, the three market segments differ substantially in engine size, mileage, and cost. Budget models have a mean engine displacement of 112.9 and achieve the highest average mileage at 63.0 kmpl. In contrast, premium models feature larger engines averaging 376.4 but deliver a lower average mileage of 27.9 kmpl.
+
+The financial data highlights how taxation impacts final pricing. As illustrated in `@fig-price-breakdown`ndefined, the total cost scales across segments. The average Goods and Services Tax (GST) amount rises from INR 18,032 for budget motorcycles to INR 62,207 for premium motorcycles. This tax burden directly raises the average on-road price from INR 97,444 in the budget segment to INR 315,860 in the premium segment.
