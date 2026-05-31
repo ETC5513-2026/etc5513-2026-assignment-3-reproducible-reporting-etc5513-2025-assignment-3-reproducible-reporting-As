@@ -109,9 +109,6 @@ property_crime_vic |>
   )
 ```
 
-Use @tbl-tbl-region-summary to expand on what each police region
-represents geographically.
-https://www.police.vic.gov.au/victoria-police-corporate-plan-2023-2024/about-victoria-police
 
 ```{r}
 #| label: fig-incidents-offence
@@ -164,9 +161,6 @@ incidents by year and color-codes them by offence types like Theft,
 Property damage, Burglary, and Arson, making it easy to compare the
 volume and crime mix over time.
 
-@fig-incidents-offence for methodology: can reference this and write
-about the 4 offence subdivision of property crime and the general trend
-over time Can also be used for results if needed
 
 ## Results
 
@@ -200,6 +194,8 @@ bind_rows(top10_unsafe, top10_safe) |>
 
 The results reveal considerable variation in residential property crime rates across Victorian LGAs in 2025. As shown in @fig-lga-ranking, the ten least safe LGAs recorded substantially higher total property crime rates per 100,000 population compared to the ten safest LGAs. Melbourne had the highest rate at approximately 8,500 incidents per 100,000 population, which is consistent with its status as a high-density urban centre. 
 
+## Conclusion
+
 Notably, the ten safest LGAs were predominantly rural and regional areas, with Queenscliffe recording the lowest rate. This urban-rural divide suggests that population density and urbanisation may be key drivers of residential property crime risk in Victoria, and highlights the importance of targeted policy responses at the local government level.
 
 
@@ -207,3 +203,6 @@ Notably, the ten safest LGAs were predominantly rural and regional areas, with Q
 
 (to be updated in reference.bib) crime data download -
 https://www.crimestatistics.vic.gov.au/crime-statistics/latest-crime-data-by-area
+
+package citation will also be needed 
+we used tidyverse, readxl, and kable 
