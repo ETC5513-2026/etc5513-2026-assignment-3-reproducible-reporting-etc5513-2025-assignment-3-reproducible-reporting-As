@@ -6,6 +6,7 @@ author:
   - name: "Pei Sin Ang" 
   - name: "Fuguang Chen"
 date: today
+bibliography: references.bib
 format:
     pdf:
       toc: true
@@ -18,7 +19,7 @@ editor:
 ---
 ## Executive Summary
 
-This report examines residential property crime patterns across Victorian Local Government Areas (LGAs) from 2016 to 2025 using data from Crime Statistics Agency Victoria. 
+This report examines residential property crime patterns across Victorian Local Government Areas (LGAs) from 2016 to 2025 using data from Crime Statistics Agency Victoria [@csa2026]. 
 The analysis focuses on selected property-related offences, including burglary, theft, property damage and arson, and compares recorded crime rates across different regions and LGAs. 
 The findings show that recorded residential property crime is unevenly distributed, with higher rates concentrated in several metropolitan LGAs and lower rates generally observed in smaller rural or regional LGAs. 
 Based on these findings, the report recommends more targeted local crime prevention strategies, improved monitoring of high-rate areas and further analysis using socioeconomic and housing-related variables.
@@ -33,9 +34,9 @@ Understanding the spatial distribution of property crime across Local Government
 
 Victoria is divided into four police regions, each encompassing a diverse range of urban, suburban, and rural LGAs with varying socioeconomic profiles.
 
-This report analyses residential property crime trends across Victorian LGAs from 2016 to 2025, using data sourced from Crime Statistics Agency Victoria. The analysis focuses on offence types directly relevant to residential safety, excluding commercial and white-collar crimes that do not reflect neighbourhood-level risk. 
+This report analyses residential property crime trends across Victorian LGAs from 2016 to 2025, using data sourced from Crime Statistics Agency Victoria [@csa2026]. The analysis focuses on offence types directly relevant to residential safety, excluding commercial and white-collar crimes that do not reflect neighbourhood-level risk. 
 
-The report identifies the safest and least safe LGAs in Victoria as of 2025 and examines how crime rates vary across police regions. Findings are intended to support evidence-based decision-making by local governments and Victoria Police. 
+The report identifies the safest and least safe LGAs in Victoria as of 2025 and examines how crime rates vary across police regions. Findings are intended to support evidence-based decision-making by local governments and Victoria Police.  
 
 
 
@@ -139,14 +140,14 @@ property_crime_vic |>
 #### Data Source:
 
 The primary data used in this analysis was sourced from the Crime
-Statistics Agency (CSA) Victoria. Two distinct datasets were utilized
+Statistics Agency (CSA) Victoria [@csa2026]. Two distinct datasets were read using `readxl` [@readxl2023]
 and merged to facilitate a comprehensive regional analysis.
 
 #### Data Cleaning and Integration
 
 To ensure consistency, we made sure the table formats were clean and
 consistent. Leading and trailing whitespaces in
-the `Local Government Area` columns were removed using `str_trim()`, and
+the `Local Government Area` columns were removed using `str_trim()` from the `tidyverse` workflow [@tidyverse2019], and
 invalid administrative regions were filtered out to maintain a valid LGA
 scope. Next, combined categorical strings were decoupled into separate
 code and description variables using `str_split_fixed()`.
@@ -162,10 +163,10 @@ downstream analysis.
 
 #### Data Analysis
 
-For data analysis and visualization, we used `knitr::kable()` to create
-a summary table showing how many LGAs are in each police region. To see
+For data analysis and visualization, we used `knitr::kable()` [@knitr2024] to create
+a summary table showing how many LGAs are in each police region, as shown in @tbl-region-summary. To see
 the 10-year trend of residential property crime from 2016 to 2025, we
-used `ggplot2` to build a stacked bar chart. This chart groups the total
+used `ggplot2` from the `tidyverse` [@tidyverse2019] to build a stacked bar chart, as shown in @fig-incidents-offence. This chart groups the total
 incidents by year and color-codes them by offence types like Theft,
 Property damage, Burglary, and Arson, making it easy to compare the
 volume and crime mix over time.
@@ -240,11 +241,3 @@ Fourth, future analysis should include additional explanatory variables. Linking
 Fifth, future reporting should consider the difference between resident population risk and activity-centre exposure. This is especially relevant for central LGAs such as Melbourne, where workers, students, tourists, and other visitors may affect recorded crime levels but are not fully represented in resident population denominators.
 
 ## References
-
-Crime Statistics Agency Victoria. (2026). *Latest crime data by area*. https://www.crimestatistics.vic.gov.au/crime-statistics/latest-crime-data-by-area
-
-Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., Takahashi, K., Vaughan, D., Wilke, C., Woo, K., & Yutani, H. (2019). Welcome to the tidyverse. *Journal of Open Source Software, 4*(43), 1686. https://doi.org/10.21105/joss.01686
-
-Wickham, H., & Bryan, J. (2023). *readxl: Read Excel Files*. https://readxl.tidyverse.org/
-
-Xie, Y. (2024). *knitr: A general-purpose package for dynamic report generation in R*. https://yihui.org/knitr/
