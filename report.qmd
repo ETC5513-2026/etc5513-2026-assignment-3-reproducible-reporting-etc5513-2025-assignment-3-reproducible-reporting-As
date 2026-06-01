@@ -1,0 +1,227 @@
+---
+title: "Report"
+author:
+  - name: "Noor Fatima Moolji"
+  - name: "Miriam Wu"
+  - name: "Pei Sin Ang" 
+  - name: "Fuguang Chen"
+date: today
+bibliography: references.bib
+format:
+    pdf:
+      toc: true
+execute:
+    warning: false
+    message: false
+editor: 
+  markdown: 
+    wrap: 72
+---
+## Executive Summary
+
+This report looks at recorded residential property crime across Victorian Local Government Areas (LGAs) from 2016 to 2025, using data from the Crime Statistics Agency Victoria [@csa2026].
+The analysis focuses on property-related offences such as theft, burglary, property damage and arson, and compares how these offences differ across time and places.
+The results show that property crime dropped around 2020, increased again after 2022, and was much higher in some LGAs such as Melbourne, Port Phillip, Yarra and Maribyrnong.
+Overall, the findings suggest that crime prevention should be more local and offence-specific, rather than using one general strategy for all areas.
+
+## Introduction 
+
+Residential safety is a key concern for communities, policymakers, and law enforcement agencies across Victoria. 
+
+Property crime which includes burglary, theft and more represent a direct threat to the security and wellbeing of residents. 
+
+Understanding the spatial distribution of property crime across Local Government Areas (LGAs) is essential for informing targeted crime prevention strategies. 
+
+Victoria is divided into four police regions, each encompassing a diverse range of urban, suburban, and rural LGAs with varying socioeconomic profiles.
+
+This report analyses residential property crime trends across Victorian LGAs from 2016 to 2025, using data sourced from Crime Statistics Agency Victoria [@csa2026]. The analysis focuses on offence types directly relevant to residential safety, excluding commercial and white-collar crimes that do not reflect neighbourhood-level risk. 
+
+The report identifies the safest and least safe LGAs in Victoria as of 2025 and examines how crime rates vary across police regions. Findings are intended to support evidence-based decision-making by local governments and Victoria Police.  
+
+
+
+## Methodology
+
+```{r}
+# Read crime data in Vic
+library("readxl")
+
+vic_crime_raw <- read_excel(
+  "data/Data_Tables_LGA_Criminal_Incidents_Year_Ending_December_2025.xlsx",
+  sheet = "Table 02"
+)
+
+police_region_raw <- read_excel("data/Data_Tables_LGA_Criminal_Incidents_Year_Ending_December_2025.xlsx", 
+sheet = "Table 01") 
+```
+
+```{r}
+# Data cleaning
+library(tidyverse)
+# Clean table 01 to get police region ready for joining 
+police_region_clean <- police_region_raw |>
+  mutate(LGA = str_trim(`Local Government Area`)) |> # Remove white space from raw data
+  filter(!LGA %in% c("Total", "Unincorporated Vic",
+                     "Justice Institutions and Immigration Facilities")) |> # Remove rows with invalid LGA 
+  distinct(LGA, `Police Region`) |> 
+  rename(police_region = `Police Region`)
+
+# Clean table 02 
+vic_crime_clean <- vic_crime_raw |> 
+    mutate(Year = as.factor(Year),
+    incidents_recorded = as.integer(`Incidents Recorded`), 
+    LGA = str_trim(`Local Government Area`)) |>  # Remove white space from raw data
+    select(-`Incidents Recorded`, -`Year ending`, -`Local Government Area`, -`Police Service Area`) |> 
+    # Split the code and descriptions into two separate column
+    mutate(
+        division_code = as.factor(str_split_fixed(`Offence Division`, " ", 2)[, 1]),
+        division_desc = str_split_fixed(`Offence Division`, " ", 2)[, 2],
+        subdivision_code = as.factor(str_split_fixed(`Offence Subdivision`, " ", 2)[, 1]),
+        subdivision_desc = str_split_fixed(`Offence Subdivision`, " ", 2)[, 2],
+        subgroup_code = as.factor(str_split_fixed(`Offence Subgroup`, " ", 2)[, 1]),
+        subgroup_desc = str_split_fixed(`Offence Subgroup`, " ", 2)[, 2]
+    ) |> 
+    select(-`Offence Division`, -`Offence Subdivision`, -`Offence Subgroup`) |> 
+    rename(lga_rate_per_100_pop = `LGA Rate per 100,000 population`,
+    psa_rate_per_100k_pop = `PSA Rate per 100,000 population`)
+```
+
+```{r}
+# Join with police region, and remove all non-property related crime
+property_crime_vic <- vic_crime_clean |>
+  left_join(police_region_clean, by = "LGA") |>
+  filter(division_code == "B",
+        !subdivision_desc == "Deception", 
+        !str_detect(subgroup_desc, "Non-residential"),
+        !str_detect(subgroup_desc, "retail"),
+        !subgroup_code %in% c("B12", "B61", "B46", "B45", "B319")
+        )
+
+write_csv(property_crime_vic, "data/property_crime_vic.csv")
+```
+
+```{r}
+#| include: false
+# Sanity check
+property_crime_vic|> 
+    distinct(subgroup_code, subgroup_desc)
+```
+
+```{r}
+#| label: tbl-region-summary
+#| tbl-cap: "Number of LGAs by police region, Victoria"
+
+property_crime_vic |>
+  group_by(police_region) |>
+  summarise(n_lgas = n_distinct(LGA)) |>
+  knitr::kable(
+    col.names = c("Police Region", "Number of LGAs")
+  )
+```
+
+
+```{r}
+#| label: fig-incidents-offence
+#| fig-cap: "Property Crime Incidents by Offence Type (2016-2025)"
+
+property_crime_vic |>
+  group_by(Year, subdivision_desc) |>
+  summarise(total = sum(incidents_recorded),
+            .groups = "drop") |>
+  ggplot(aes(x = Year, y = total, fill = subdivision_desc)) +
+  geom_col(position = "stack") +
+  labs(title = "Property Crime Incidents by Offence Type (2016–2025)",
+       y = "Total Incidents", fill = "Offence Type") +
+  theme_minimal()
+```
+
+## Methodology Write-up
+
+#### Data Source:
+
+The primary data used in this analysis was sourced from the Crime
+Statistics Agency (CSA) Victoria [@csa2026]. Two distinct datasets were read using `readxl` [@readxl2023]
+and merged to facilitate a comprehensive regional analysis.
+
+#### Data Cleaning and Integration
+
+To ensure consistency, we made sure the table formats were clean and
+consistent. Leading and trailing whitespaces in
+the `Local Government Area` columns were removed using `str_trim()` from the `tidyverse` workflow [@tidyverse2019], and
+invalid administrative regions were filtered out to maintain a valid LGA
+scope. Next, combined categorical strings were decoupled into separate
+code and description variables using `str_split_fixed()`.
+
+The finalized tables were combined via `left_join()` based on LGA. To
+isolate residential safety threats, non-property crimes were filtered
+out, retaining only **Division B** (Property and deception offences).
+Within this division, "Deception" was excluded, and commercial or retail
+crimes were systematically removed using `str_detect()` to eliminate
+"Non-residential" and "retail" subgroups, alongside specific codes (B12,
+B61, B45). The clean dataset was exported as `property_crime_vic.csv`for
+downstream analysis.
+
+#### Data Analysis
+
+For data analysis and visualization, we used `knitr::kable()` [@knitr2024] to create
+a summary table showing how many LGAs are in each police region, as shown in @tbl-region-summary. To see
+the 10-year trend of residential property crime from 2016 to 2025, we
+used `ggplot2` from the `tidyverse` [@tidyverse2019] to build a stacked bar chart, as shown in @fig-incidents-offence. This chart groups the total
+incidents by year and color-codes them by offence types like Theft,
+Property damage, Burglary, and Arson, making it easy to compare the
+volume and crime mix over time.
+
+
+## Results
+
+```{r}
+#| label: fig-lga-ranking
+#| fig-cap: "Top 10 Safest and Least Safe LGAs by Total Property Crime Rate per 100,000 Population (2025)"
+
+lga_total_rate_2025 <- property_crime_vic |>
+  filter(Year == 2025) |>
+  group_by(LGA, police_region) |>
+  summarise(total_rate = sum(lga_rate_per_100_pop), .groups = "drop")
+
+top10_unsafe <- lga_total_rate_2025 |> slice_max(total_rate, n = 10) |> mutate(rank = "Least Safe")
+top10_safe   <- lga_total_rate_2025 |> slice_min(total_rate, n = 10) |> mutate(rank = "Safest")
+
+bind_rows(top10_unsafe, top10_safe) |>
+  mutate(LGA = reorder(LGA, total_rate)) |>
+  ggplot(aes(x = LGA, y = total_rate, fill = rank)) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_manual(values = c("Least Safe" = "#d73027", "Safest" = "#4575b4")) +
+  labs(
+    x = "LGA", 
+    y = "Total Property Crime Rate per 100,000 Population",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+```
+
+The results reveal considerable variation in residential property crime rates across Victorian LGAs in 2025. As shown in @fig-lga-ranking, the ten least safe LGAs recorded substantially higher total property crime rates per 100,000 population compared to the ten safest LGAs. Melbourne had the highest rate at approximately 8,500 incidents per 100,000 population, which is consistent with its status as a high-density urban centre. 
+
+## Discussion
+
+The first thing to note is the change over time. In @fig-incidents-offence, recorded property crime drops around 2020 and then rises again after 2022. This is important because 2020 was not a normal year. Lockdowns and lower public movement may have temporarily reduced opportunities for some property crimes, especially theft. The later increase suggests that the 2020 drop should not be read as a long-term improvement. It may be worth checking in future work whether cost-of-living pressure or other economic conditions helped push property crime back up after the pandemic period.
+
+The LGA ranking gives a clearer picture of where the higher rates are. In @fig-lga-ranking, Melbourne, Port Phillip and Yarra stand out as high-rate LGAs. These areas are close to the CBD or inner-city activity areas, with a lot of foot traffic, nightlife, transport access, retail activity and commercial density. These conditions can create more chances for theft and other property offences. Maribyrnong also has a high rate, even though it is a bit further out from the city centre, so the pattern is not only about the CBD itself.
+
+At the same time, the high rate in Melbourne should be interpreted carefully. The rate is calculated per 100,000 resident population. This is useful for comparing LGAs, but central LGAs also have many workers, students, tourists and visitors who are not counted as residents. So a high rate does not automatically mean that Melbourne is simply the least safe place to live. It may also reflect that the area has much higher daily activity than its resident population suggests.
+
+The offence mix also matters. Theft makes up a large share of the total property crime volume, so the overall trend is strongly affected by theft. This means high-rate LGAs may not all have the same crime problem. Some places may mainly need theft prevention around shopping strips, transport hubs, apartment buildings and entertainment precincts. Other places may need more focus on burglary or property damage prevention. This is why looking only at total property crime can be a bit too broad.
+
+Overall, the results suggest that local context matters more than a simple metropolitan-versus-regional explanation. The main point is not just that city areas are higher and regional areas are lower. The more useful finding is that particular LGAs have different offence profiles and different activity patterns. This means prevention should be matched to the local offence pattern, instead of using the same approach everywhere.
+
+## Conclusion and Recommendations
+
+This report shows that recorded residential property crime in Victoria is uneven across time and LGAs. The drop around 2020 appears to be temporary, while the increase after 2022 suggests that property crime remains an ongoing local safety issue.
+
+Crime prevention should be matched to local offence profiles rather than using a one-size-fits-all approach. Inner-city and high-activity LGAs such as Melbourne, Port Phillip and Yarra should focus more on theft prevention, while other areas may need stronger attention to burglary, property damage and residential security.
+
+Future analysis should combine the crime data with socioeconomic, demographic, housing, transport and land-use data. This would help test the possible drivers behind the patterns and support more targeted local policies.
+
+## References

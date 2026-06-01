@@ -1,0 +1,192 @@
+---
+title: "Report"
+author: "Noor Fatima Moolji, Miriam Wu, Pei Sin Ang, Fuguang Chen"
+date: today
+format:
+  revealjs:
+    theme: simple
+    slide-number: true
+    chalkboard: true
+    preview-links: false
+    width: 1600
+    height: 900
+execute:
+  echo: false
+  warning: false
+  message: false
+editor:
+  markdown:
+    wrap: 72
+---
+
+```{r}
+#| include: false
+library(readxl)
+library(tidyverse)
+library(knitr)
+
+vic_crime_raw <- read_excel(
+  "data/Data_Tables_LGA_Criminal_Incidents_Year_Ending_December_2025.xlsx",
+  sheet = "Table 02"
+)
+
+police_region_raw <- read_excel(
+  "data/Data_Tables_LGA_Criminal_Incidents_Year_Ending_December_2025.xlsx",
+  sheet = "Table 01"
+)
+
+police_region_clean <- police_region_raw |>
+  mutate(LGA = str_trim(`Local Government Area`)) |>
+  filter(!LGA %in% c("Total", "Unincorporated Vic",
+                      "Justice Institutions and Immigration Facilities")) |>
+  distinct(LGA, `Police Region`) |>
+  rename(police_region = `Police Region`)
+
+property_crime_vic <- vic_crime_raw |>
+  mutate(
+    Year = as.factor(Year),
+    incidents_recorded = as.integer(`Incidents Recorded`),
+    LGA = str_trim(`Local Government Area`)
+  ) |>
+  select(-`Incidents Recorded`, -`Year ending`, -`Local Government Area`,
+         -`Police Service Area`) |>
+  mutate(
+    division_code = as.factor(str_split_fixed(`Offence Division`, " ", 2)[, 1]),
+    division_desc = str_split_fixed(`Offence Division`, " ", 2)[, 2],
+    subdivision_code = as.factor(str_split_fixed(`Offence Subdivision`, " ", 2)[, 1]),
+    subdivision_desc = str_split_fixed(`Offence Subdivision`, " ", 2)[, 2],
+    subgroup_code = as.factor(str_split_fixed(`Offence Subgroup`, " ", 2)[, 1]),
+    subgroup_desc = str_split_fixed(`Offence Subgroup`, " ", 2)[, 2]
+  ) |>
+  select(-`Offence Division`, -`Offence Subdivision`, -`Offence Subgroup`) |>
+  rename(
+    lga_rate_per_100_pop = `LGA Rate per 100,000 population`,
+    psa_rate_per_100k_pop = `PSA Rate per 100,000 population`
+  ) |>
+  left_join(police_region_clean, by = "LGA") |>
+  filter(
+    division_code == "B",
+    !subdivision_desc == "Deception",
+    !str_detect(subgroup_desc, "Non-residential"),
+    !str_detect(subgroup_desc, "retail"),
+    !subgroup_code %in% c("B12", "B61", "B46", "B45", "B319")
+  )
+
+region_summary <- property_crime_vic |>
+  group_by(police_region) |>
+  summarise(n_lgas = n_distinct(LGA), .groups = "drop")
+
+lga_total_rate_2025 <- property_crime_vic |>
+  filter(Year == 2025) |>
+  group_by(LGA, police_region) |>
+  summarise(total_rate = sum(lga_rate_per_100_pop), .groups = "drop")
+
+top10_unsafe <- lga_total_rate_2025 |>
+  slice_max(total_rate, n = 10) |>
+  mutate(rank = "Least Safe")
+
+top10_safe <- lga_total_rate_2025 |>
+  slice_min(total_rate, n = 10) |>
+  mutate(rank = "Safest")
+
+crime_plot_data <- property_crime_vic |>
+  group_by(Year, subdivision_desc) |>
+  summarise(total = sum(incidents_recorded), .groups = "drop")
+```
+
+## Research Focus
+
+::: {.incremental}
+- We analyse recorded residential property crime across Victorian LGAs.
+- The study covers the period from 2016 to 2025.
+- The main focus is on spatial differences across LGAs and police regions.
+- The aim is to support more targeted local crime prevention decisions.
+:::
+
+## Dataset and Reproducibility
+
+::: {.incremental}
+- Data source: Crime Statistics Agency Victoria.
+- Main file: LGA criminal incidents, year ending December 2025.
+- Key tables used: offence-level LGA data and police region information.
+- The analysis is reproducible because data cleaning, filtering, tables and figures are generated in Quarto.
+:::
+
+## Data Cleaning Workflow
+
+::: {.incremental}
+- Cleaned LGA names to make the tables consistent.
+- Removed total rows and invalid administrative categories.
+- Split offence codes and descriptions into clearer variables.
+- Joined the crime data with police region information by LGA.
+- Filtered the data to focus on property-related offences relevant to residential safety.
+:::
+
+## Police Region Coverage
+
+```{r}
+region_summary |>
+  arrange(police_region) |>
+  kable(
+    col.names = c("Police Region", "Number of LGAs"),
+    caption = "Number of LGAs by police region"
+  )
+```
+
+## Property Crime Trends, 2016--2025
+
+```{r}
+ggplot(crime_plot_data, aes(x = Year, y = total, fill = subdivision_desc)) +
+  geom_col(position = "stack") +
+  labs(
+    title = "Property Crime Incidents by Offence Type",
+    x = "Year",
+    y = "Total incidents",
+    fill = "Offence type"
+  ) +
+  theme_minimal(base_size = 18) +
+  theme(legend.position = "bottom")
+```
+
+## Highest and Lowest Rate LGAs in 2025
+
+```{r}
+bind_rows(top10_unsafe, top10_safe) |>
+  mutate(LGA = reorder(LGA, total_rate)) |>
+  ggplot(aes(x = LGA, y = total_rate, fill = rank)) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_manual(values = c("Least Safe" = "#d73027", "Safest" = "#4575b4")) +
+  labs(
+    x = "LGA",
+    y = "Total property crime rate per 100,000 population",
+    fill = NULL
+  ) +
+  theme_minimal(base_size = 18) +
+  theme(legend.position = "bottom")
+```
+
+::: {.incremental}
+- Property crime dropped around 2020, then increased again after 2022.
+- The 2020 fall may reflect lockdown restrictions, not a long-term decline.
+- Melbourne, Port Phillip, Yarra and Maribyrnong had high recorded rates in 2025.
+- Theft is a major driver of the overall property crime pattern.
+:::
+
+## Interpretation and Limitations
+
+::: {.incremental}
+- CBD and inner-city LGAs have high foot traffic, retail activity, nightlife and transport access.
+- Higher rates may reflect more daily activity, not simply that these places are the "least safe".
+- The rate uses resident population, but central LGAs also have many visitors and workers.
+- The analysis is descriptive, so it cannot prove the causes of higher crime.
+:::
+
+## Conclusion and Recommendations
+
+::: {.incremental}
+- Crime prevention should match local offence profiles, not use one general approach.
+- Inner-city LGAs should focus more on theft prevention in high-activity areas.
+- Other areas may need more focus on burglary, property damage and residential security.
+- Future work should add socioeconomic, demographic, housing and land-use data.
+:::

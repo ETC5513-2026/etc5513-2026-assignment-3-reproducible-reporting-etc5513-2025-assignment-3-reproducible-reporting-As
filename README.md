@@ -2,8 +2,9 @@
 
 Group Members:
 
-*
-*
-*
+* Noor Fatima Moolji
+* Miriam Wu
+* Pei Sin Ang
+* Fuguang Chen
 
 Topic: 
