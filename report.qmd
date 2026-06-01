@@ -19,10 +19,10 @@ editor:
 ---
 ## Executive Summary
 
-This report examines residential property crime patterns across Victorian Local Government Areas (LGAs) from 2016 to 2025 using data from Crime Statistics Agency Victoria [@csa2026]. 
-The analysis focuses on selected property-related offences, including burglary, theft, property damage and arson, and compares recorded crime rates across different regions and LGAs. 
-The findings show that recorded residential property crime is unevenly distributed, with higher rates concentrated in several metropolitan LGAs and lower rates generally observed in smaller rural or regional LGAs. 
-Based on these findings, the report recommends more targeted local crime prevention strategies, improved monitoring of high-rate areas and further analysis using socioeconomic and housing-related variables.
+This report looks at recorded residential property crime across Victorian Local Government Areas (LGAs) from 2016 to 2025, using data from the Crime Statistics Agency Victoria [@csa2026].
+The analysis focuses on property-related offences such as theft, burglary, property damage and arson, and compares how these offences differ across time and places.
+The results show that property crime dropped around 2020, increased again after 2022, and was much higher in some LGAs such as Melbourne, Port Phillip, Yarra and Maribyrnong.
+Overall, the findings suggest that crime prevention should be more local and offence-specific, rather than using one general strategy for all areas.
 
 ## Introduction 
 
@@ -206,38 +206,22 @@ The results reveal considerable variation in residential property crime rates ac
 
 ## Discussion
 
-The results show that recorded residential property crime in Victoria is spatially uneven. In 2025, higher property crime rates were concentrated in inner metropolitan and highly urbanised LGAs such as Melbourne and nearby areas, while many of the lowest-rate LGAs were rural, regional, or lower-density areas. This pattern is consistent with the idea that property crime is partly shaped by local opportunity structures. Areas with higher population density, greater visitor movement, transport hubs, retail activity, nightlife, and mixed residential-commercial land use may provide more opportunities for theft, burglary, property damage, and other property-related offences.
+The first thing to note is the change over time. In @fig-incidents-offence, recorded property crime drops around 2020 and then rises again after 2022. This is important because 2020 was not a normal year. Lockdowns and lower public movement may have temporarily reduced opportunities for some property crimes, especially theft. The later increase suggests that the 2020 drop should not be read as a long-term improvement. It may be worth checking in future work whether cost-of-living pressure or other economic conditions helped push property crime back up after the pandemic period.
 
-However, these results should be interpreted carefully. The analysis is based on recorded crime data, which only includes incidents reported to or detected by police. Reporting behaviour, police recording practices, offence classification, and local enforcement priorities can all affect the final numbers. In addition, rates per 100,000 population use resident population as the denominator. This is useful for comparing LGAs, but it may overstate risk in central activity areas where many workers, students, tourists, and visitors are present during the day but are not counted as residents.
+The LGA ranking gives a clearer picture of where the higher rates are. In @fig-lga-ranking, Melbourne, Port Phillip and Yarra stand out as high-rate LGAs. These areas are close to the CBD or inner-city activity areas, with a lot of foot traffic, nightlife, transport access, retail activity and commercial density. These conditions can create more chances for theft and other property offences. Maribyrnong also has a high rate, even though it is a bit further out from the city centre, so the pattern is not only about the CBD itself.
 
-The offence mix is also important for interpreting the findings. Theft is a major contributor to overall residential property crime, while offences such as arson are much less common. This means that LGAs with high total property crime rates are not necessarily experiencing the same kind of crime problem. Some areas may be driven mainly by theft, while others may have relatively more burglary or property damage. For policy purposes, this distinction matters because different offence types require different prevention strategies.
+At the same time, the high rate in Melbourne should be interpreted carefully. The rate is calculated per 100,000 resident population. This is useful for comparing LGAs, but central LGAs also have many workers, students, tourists and visitors who are not counted as residents. So a high rate does not automatically mean that Melbourne is simply the least safe place to live. It may also reflect that the area has much higher daily activity than its resident population suggests.
 
-The comparison across police regions suggests that metropolitan regions generally face greater recorded residential property crime pressure than many regional areas. Even so, the results should not be reduced to a simple urban-versus-regional story. Some regional centres may still record relatively high rates, and some metropolitan LGAs may perform better than expected. Local context therefore remains important. Factors such as housing design, public transport access, commercial activity, socioeconomic conditions, and community reporting behaviour may all influence recorded crime patterns.
+The offence mix also matters. Theft makes up a large share of the total property crime volume, so the overall trend is strongly affected by theft. This means high-rate LGAs may not all have the same crime problem. Some places may mainly need theft prevention around shopping strips, transport hubs, apartment buildings and entertainment precincts. Other places may need more focus on burglary or property damage prevention. This is why looking only at total property crime can be a bit too broad.
 
-A key limitation of this report is that the analysis is descriptive. It identifies differences across years, LGAs, police regions, and offence types, but it does not establish causal relationships. The report does not directly model possible explanatory factors such as income, unemployment, housing density, land use, transport accessibility, police resourcing, or demographic structure. Future analysis could combine crime data with socioeconomic and built-environment datasets to better explain why some LGAs experience persistently higher or lower recorded property crime rates.
+Overall, the results suggest that local context matters more than a simple metropolitan-versus-regional explanation. The main point is not just that city areas are higher and regional areas are lower. The more useful finding is that particular LGAs have different offence profiles and different activity patterns. This means prevention should be matched to the local offence pattern, instead of using the same approach everywhere.
 
-## Conclusion
+## Conclusion and Recommendations
 
-This report analysed recorded residential property crime across Victorian LGAs from 2016 to 2025, focusing on offence categories most relevant to residential safety. By cleaning the Crime Statistics Agency Victoria data and comparing LGAs by offence type, police region, and population-adjusted rates, the report provides a local-level view of how property crime is distributed across the state.
+This report shows that recorded residential property crime in Victoria is uneven across time and LGAs. The drop around 2020 appears to be temporary, while the increase after 2022 suggests that property crime remains an ongoing local safety issue.
 
-The main finding is that residential property crime is not evenly distributed across Victoria. In 2025, higher recorded rates were concentrated in inner metropolitan and high-activity urban LGAs, while many lower recorded rates were found in rural, regional, or lower-density LGAs. The results also show that theft is a major contributor to the overall volume of property crime, which means that high-level property crime trends are strongly influenced by high-frequency offences.
+Crime prevention should be matched to local offence profiles rather than using a one-size-fits-all approach. Inner-city and high-activity LGAs such as Melbourne, Port Phillip and Yarra should focus more on theft prevention, while other areas may need stronger attention to burglary, property damage and residential security.
 
-These findings are important because state-wide crime totals can hide substantial local differences. A single Victoria-wide response would be too broad to address the different patterns observed across LGAs. Instead, the evidence suggests that local governments and Victoria Police should use LGA-level and offence-specific information to design more targeted prevention strategies.
-
-At the same time, the results should be understood as patterns in recorded crime rather than a complete measure of actual crime risk. Recorded crime data depends on reporting behaviour, police recording practices, offence definitions, and population-based rate calculations. For this reason, the findings are best used as a starting point for local investigation rather than as a final explanation of why crime is higher or lower in particular areas.
-
-Overall, the report demonstrates the value of reproducible data analysis for understanding residential safety issues. Future work could strengthen the analysis by adding socioeconomic, housing, land-use, transport, and demographic variables. This would make it possible to move beyond describing where recorded property crime is higher and toward explaining why these spatial differences occur.
-
-## Recommendations
-
-First, Victoria Police and local councils should prioritise place-based prevention in LGAs with the highest recorded property crime rates. In inner metropolitan LGAs, this could include improved lighting, safer street and building design, targeted patrols, public-space monitoring, and prevention campaigns in locations with repeated theft, burglary, or property damage incidents.
-
-Second, prevention strategies should be offence-specific. Because theft contributes strongly to the overall volume of recorded property crime, high-rate LGAs should focus on reducing theft opportunities through secure storage, building access control, community education, and targeted prevention around transport hubs, apartment buildings, shopping strips, and entertainment precincts.
-
-Third, lower-rate regional and rural LGAs should continue monitoring trends over time. A low current rate does not guarantee that the area will remain low risk, and smaller populations can make rates more sensitive to changes in incident counts. Local authorities should therefore track both raw incident numbers and rates per 100,000 population.
-
-Fourth, future analysis should include additional explanatory variables. Linking crime data with socioeconomic, housing, transport, land-use, and demographic data would allow a stronger assessment of the factors associated with higher or lower recorded property crime rates. This would help move the analysis from descriptive comparison toward more evidence-based policy explanation.
-
-Fifth, future reporting should consider the difference between resident population risk and activity-centre exposure. This is especially relevant for central LGAs such as Melbourne, where workers, students, tourists, and other visitors may affect recorded crime levels but are not fully represented in resident population denominators.
+Future analysis should combine the crime data with socioeconomic, demographic, housing, transport and land-use data. This would help test the possible drivers behind the patterns and support more targeted local policies.
 
 ## References
