@@ -166,29 +166,27 @@ bind_rows(top10_unsafe, top10_safe) |>
   theme(legend.position = "bottom")
 ```
 
-## Key Findings
-
 ::: {.incremental}
-- Recorded residential property crime is unevenly distributed across Victoria.
-- Higher recorded rates are concentrated in several inner metropolitan and high-activity LGAs.
-- Lower recorded rates are generally found in smaller rural, regional or lower-density LGAs.
-- Theft contributes strongly to the overall volume of recorded property crime.
+- Property crime dropped around 2020, then increased again after 2022.
+- The 2020 fall may reflect lockdown restrictions, not a long-term decline.
+- Melbourne, Port Phillip, Yarra and Maribyrnong had high recorded rates in 2025.
+- Theft is a major driver of the overall property crime pattern.
 :::
 
 ## Interpretation and Limitations
 
 ::: {.incremental}
-- Higher rates may reflect population density, visitor movement, transport hubs, retail activity and mixed land use.
-- The analysis is descriptive, so it does not prove causal relationships.
-- Recorded crime data excludes unreported incidents.
-- Population-based rates may overstate risk in central activity areas with many non-resident visitors.
+- CBD and inner-city LGAs have high foot traffic, retail activity, nightlife and transport access.
+- Higher rates may reflect more daily activity, not simply that these places are the "least safe".
+- The rate uses resident population, but central LGAs also have many visitors and workers.
+- The analysis is descriptive, so it cannot prove the causes of higher crime.
 :::
 
 ## Conclusion and Recommendations
 
 ::: {.incremental}
-- Local crime prevention should be place-based rather than one-size-fits-all.
-- High-rate LGAs should prioritise theft, burglary and property damage prevention in repeated-risk locations.
-- Councils and Victoria Police should monitor both incident counts and rates per 100,000 population.
-- Future analysis should include socioeconomic, housing, transport and land-use variables.
+- Crime prevention should match local offence profiles, not use one general approach.
+- Inner-city LGAs should focus more on theft prevention in high-activity areas.
+- Other areas may need more focus on burglary, property damage and residential security.
+- Future work should add socioeconomic, demographic, housing and land-use data.
 :::
